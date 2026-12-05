@@ -56,6 +56,28 @@ void test_validation() {
     require(direction_response.error->code == "invalid_operation", "direction error is typed");
 }
 
+void test_response_contract() {
+    xenon::xsp::Processor processor;
+    xenon::atx_service::Service service(processor);
+    const xenon::atx::Request initialize{
+        xenon::atx::protocol_version, "response-init",
+        xenon::atx::Operation::initialize, {}
+    };
+    require(service.dispatch(initialize).status == xenon::atx::Status::success,
+            "processor initializes through ATX Service");
+
+    const xenon::atx::Request process{
+        xenon::atx::protocol_version, "response-process",
+        xenon::atx::Operation::process, "payload"
+    };
+    const auto response = service.dispatch(process);
+    require(response.status == xenon::atx::Status::success, "process returns success");
+    require(response.operation == xenon::atx::Operation::response,
+            "successful ATX SR uses response operation token");
+    require(response.request_operation == xenon::atx::Operation::process,
+            "ATX SR preserves the originating request operation");
+}
+
 void test_processor_lifecycle() {
     xenon::xsp::Processor processor;
     const xenon::atx::Request process{xenon::atx::protocol_version, "early", xenon::atx::Operation::process, "payload"};
