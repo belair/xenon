@@ -81,17 +81,15 @@ CommandRegistry& builtins() {
             [](const CommandContext& context) {
                 if (context.runtime_healthy) {
                     return success(
-                        "Xenon status: operational\n"
-                        "Atlanta: ready\n"
-                        "ATX Service: ready\n"
-                        "XSP: ready\n"
-                        "Hach: running"
+                        "Hach status: operational\n"
+                        "Command processor: ready\n"
+                        "Command registry: ready"
                     );
                 }
 
                 return success(
-                    "Xenon status: degraded\n"
-                    "Hach is not running"
+                    "Hach status: unavailable\n"
+                    "Command processing is not available"
                 );
             }
         });
