@@ -154,7 +154,7 @@ void test_hach_command_engine() {
     );
 
     const auto escaped_quote = xenon::hach::ArgumentParser::parse(
-        "echo \\"quoted\\""
+        R"(echo \"quoted\")"
     );
 
     require(
@@ -163,7 +163,7 @@ void test_hach_command_engine() {
     );
 
     require(
-        escaped_quote.command.arguments.at(0) == "\\"quoted\\"",
+        escaped_quote.command.arguments.at(0) == R"("quoted")",
         "parser should preserve escaped quote characters"
     );
 
