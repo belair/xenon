@@ -32,24 +32,27 @@ bool valid_key(std::string_view value, bool allow_question) {
     return true;
 }
 
-bool has_visible_text(std::string_view value) {
+bool is_safe_metadata(
+    std::string_view value,
+    bool allow_empty
+) {
+    if (!allow_empty && value.empty()) {
+        return false;
+    }
+
+    bool has_visible_character = false;
+
     for (const unsigned char character : value) {
-        if (
-            character != ' '
-            && character != '\t'
-            && character != '\r'
-            && character != '\n'
-        ) {
-            return true;
+        if (character < 0x20 || character == 0x7f) {
+            return false;
+        }
+
+        if (character != ' ') {
+            has_visible_character = true;
         }
     }
 
-    return false;
-}
-
-bool is_single_line(std::string_view value) {
-    return value.find('\n') == std::string_view::npos
-        && value.find('\r') == std::string_view::npos;
+    return allow_empty || has_visible_character;
 }
 
 }
@@ -77,15 +80,11 @@ bool CommandRegistry::add(CommandDefinition command) {
         return false;
     }
 
-    if (!has_visible_text(command.description)) {
+    if (!is_safe_metadata(command.description, false)) {
         return false;
     }
 
-    if (!is_single_line(command.description)) {
-        return false;
-    }
-
-    if (!is_single_line(command.usage)) {
+    if (!is_safe_metadata(command.usage, true)) {
         return false;
     }
 
