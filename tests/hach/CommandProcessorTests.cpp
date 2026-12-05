@@ -76,7 +76,7 @@ void test_hach_command_engine() {
         }}), "registry should reject aliases already in use");
     const auto parsed = xenon::hach::ArgumentParser::parse("S \"registry works\"");
     const auto dispatched = registry.execute(parsed.command, {}, true);
-    require(dispatched.succeeded && dispatched.result == "registry works",
+    require(dispatched.succeeded && dispatched.value == "registry works",
             "registry should dispatch aliases with parsed arguments");
     const auto listed = registry.help();
     require(listed.find("sample <value>") != std::string::npos,
