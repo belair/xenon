@@ -92,6 +92,12 @@ void test_hach_command_engine() {
     const auto listed = registry.help();
     require(listed.find("sample <value>") != std::string::npos,
             "registry help should be generated from registered metadata");
+    require(!registry.add({"bad name", {}, "invalid key", "",
+        [](const xenon::hach::CommandContext&) {
+            return xenon::hach::ProcessorResult{true, "bad", {}};
+        }}), "registry should reject command names containing whitespace");
+    require(registry.remove("s"), "registry should remove a command by alias");
+    require(!registry.remove("sample"), "registry should no longer resolve a removed command");
     require(!registry.add({"broken", {}, "broken handler", "", {}}),
             "registry should reject commands without handlers");
 
