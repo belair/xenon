@@ -35,13 +35,8 @@ CommandRegistry& builtins() {
         (void)registry.add({"health", {"status"}, "inspect runtime health", "",
             [](const CommandContext& context) {
                 return success(context.runtime_healthy
-                    ? "Xenon status: operational
-Atlanta: ready
-ATX Service: ready
-XSP: ready
-Hach: running"
-                    : "Xenon status: degraded
-Hach is not running");
+                    ? "Xenon status: operational\nAtlanta: ready\nATX Service: ready\nXSP: ready\nHach: running"
+                    : "Xenon status: degraded\nHach is not running");
             }});
         (void)registry.add({"uptime", {}, "show Hach runtime uptime", "",
             [](const CommandContext& context) {
@@ -49,8 +44,7 @@ Hach is not running");
             }});
         (void)registry.add({"about", {}, "show Xenon system information", "",
             [](const CommandContext&) {
-                return success("**Xenon**
-A C++20 Discord bot. Atlanta handles Discord communication, "
+                return success("**Xenon**\nA C++20 Discord bot. Atlanta handles Discord communication, "
                                "ATX routes binary requests, and XSP runs CP and Hach.");
             }});
         (void)registry.add({"echo", {}, "repeat the supplied text", "<text>",
