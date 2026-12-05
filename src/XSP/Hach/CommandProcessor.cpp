@@ -70,7 +70,7 @@ CommandRegistry& builtins() {
             }
         });
 
-        (void)registry.add({
+        add({
             "ping",
             {"latency"},
             "check whether Xenon responds",
@@ -80,7 +80,7 @@ CommandRegistry& builtins() {
             }
         });
 
-        (void)registry.add({
+        add({
             "health",
             {"status"},
             "inspect runtime health",
@@ -101,7 +101,7 @@ CommandRegistry& builtins() {
             }
         });
 
-        (void)registry.add({
+        add({
             "uptime",
             {},
             "show Hach runtime uptime",
@@ -113,7 +113,7 @@ CommandRegistry& builtins() {
             }
         });
 
-        (void)registry.add({
+        add({
             "about",
             {},
             "show Xenon system information",
@@ -127,7 +127,7 @@ CommandRegistry& builtins() {
             }
         });
 
-        (void)registry.add({
+        add({
             "echo",
             {},
             "repeat the supplied text",
