@@ -11,7 +11,7 @@ auto cr=atlanta.submit(a);require(cr.status==xenon::atx::Status::success,"CP res
 require(cr.responder==xenon::atx::CP_ADDRESS&&cr.result=="CP payload","CP owns and receives addressed request");
 xenon::atx::Request init;init.request_id="h-init";init.destination=xenon::atx::Destination::hach;init.operation=xenon::atx::Operation::initialize;
 require(atlanta.submit(init).status==xenon::atx::Status::success,"Hach initializes");
-xenon::atx::Request b;b.request_id="h-1";b.destination=xenon::atx::Destination::hach;b.payload="Hach payload";
+xenon::atx::Request b;b.request_id="h-1";b.destination=xenon::atx::Destination::hach;b.payload="ping";
 auto hr=atlanta.submit(b);require(hr.status==xenon::atx::Status::success,"Hach responds");
-require(hr.responder==xenon::atx::HACH_ADDRESS&&hr.result=="Hach payload","Hach owns and receives addressed request");
+require(hr.responder==xenon::atx::HACH_ADDRESS&&hr.result=="Pong. Xenon is responding.","Hach owns and processes addressed request");
 }
