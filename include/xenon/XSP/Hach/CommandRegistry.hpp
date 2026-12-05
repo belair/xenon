@@ -27,6 +27,7 @@ struct CommandDefinition {
 class CommandRegistry final {
 public:
     [[nodiscard]] bool add(CommandDefinition command);
+    [[nodiscard]] bool remove(std::string_view name_or_alias);
     [[nodiscard]] ProcessorResult execute(const ParsedCommand& command,
         std::chrono::steady_clock::duration uptime, bool runtime_healthy,
         std::string_view request_id = {}) const;
