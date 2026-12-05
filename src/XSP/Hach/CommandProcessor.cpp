@@ -25,7 +25,7 @@ std::string format_uptime(std::chrono::steady_clock::duration uptime) {
     return output.str();
 }
 ProcessorResult success(std::string value) { return {true, std::move(value), {}}; }
-const CommandRegistry& builtins() {
+CommandRegistry& builtins() {
     static CommandRegistry registry;
     static const bool initialized = [] {
         (void)registry.add({"help", {"commands", "?"}, "show registered commands", "",
@@ -58,7 +58,7 @@ const CommandRegistry& builtins() {
     return registry;
 }
 }
-ProcessorResult CommandProcessor::execute(std::string_view input,
+bool CommandProcessor::register_command(CommandDefinition command) {\n    return builtins().add(std::move(command));\n}\nProcessorResult CommandProcessor::execute(std::string_view input,
     std::chrono::steady_clock::duration uptime, bool runtime_healthy) {
     const auto parsed = ArgumentParser::parse(input);
     if (!parsed.success)
