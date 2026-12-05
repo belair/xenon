@@ -49,7 +49,7 @@ void test_context_registry() {
     const auto why = xenon::atx::context_value(request, ContextField::why);
     require(what.has_value() && *what == "schedule a reminder", "XSP can read WHAT context");
     require(why.has_value() && *why == "user requested it", "XSP can read WHY context");
-    require(!xenon::atx::context_value(request, ContextField::where).has_value() == false,
+    require(xenon::atx::context_value(request, ContextField::where).has_value(),
             "XSP can read WHERE context");
 }
 
