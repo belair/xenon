@@ -150,6 +150,10 @@ bool CommandProcessor::register_command(CommandDefinition command) {
     return builtins().add(std::move(command));
 }
 
+bool CommandProcessor::unregister_command(std::string_view name_or_alias) {
+    return builtins().remove(name_or_alias);
+}
+
 ProcessorResult CommandProcessor::execute(
     std::string_view input,
     std::chrono::steady_clock::duration uptime,
