@@ -26,34 +26,35 @@ std::string format_uptime(std::chrono::steady_clock::duration uptime) {
 }
 ProcessorResult success(std::string value) { return {true, std::move(value), {}}; }
 const CommandRegistry& builtins() {
-    static const CommandRegistry registry = [] {
-        CommandRegistry commands;
-        (void)commands.add({"help", {"commands", "?"}, "show registered commands", "",
-            [&commands](const CommandContext&) { return success(commands.help()); }});
-        (void)commands.add({"ping", {"latency"}, "check whether Xenon responds", "",
+    static CommandRegistry registry;
+    static const bool initialized = [&registry] {
+        (void)registry.add({"help", {"commands", "?"}, "show registered commands", "",
+            [&registry](const CommandContext&) { return success(registry.help()); }});
+        (void)registry.add({"ping", {"latency"}, "check whether Xenon responds", "",
             [](const CommandContext&) { return success("Pong. Xenon is responding."); }});
-        (void)commands.add({"health", {"status"}, "inspect runtime health", "",
+        (void)registry.add({"health", {"status"}, "inspect runtime health", "",
             [](const CommandContext& context) {
                 return success(context.runtime_healthy
                     ? "Xenon status: operational\nAtlanta: ready\nATX Service: ready\nXSP: ready\nHach: running"
                     : "Xenon status: degraded\nHach is not running");
             }});
-        (void)commands.add({"uptime", {}, "show Hach runtime uptime", "",
+        (void)registry.add({"uptime", {}, "show Hach runtime uptime", "",
             [](const CommandContext& context) {
                 return success("Hach uptime: " + format_uptime(context.uptime));
             }});
-        (void)commands.add({"about", {}, "show Xenon system information", "",
+        (void)registry.add({"about", {}, "show Xenon system information", "",
             [](const CommandContext&) {
                 return success("**Xenon**\nA C++20 Discord bot. Atlanta handles Discord communication, "
                                "ATX routes binary requests, and XSP runs CP and Hach.");
             }});
-        (void)commands.add({"echo", {}, "repeat the supplied text", "<text>",
+        (void)registry.add({"echo", {}, "repeat the supplied text", "<text>",
             [](const CommandContext& context) {
                 if (context.raw_arguments.empty()) return success("Usage: echo <text>");
                 return success(context.raw_arguments);
             }});
-        return commands;
+        return true;
     }();
+    (void)initialized;
     return registry;
 }
 }
