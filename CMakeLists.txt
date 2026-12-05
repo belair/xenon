@@ -19,6 +19,8 @@ add_library(xenon_core
     src/XSP/CP/SoftwareResponse.cpp
     src/XSP/CP/Endpoint.cpp
     src/XSP/Hach/Processor.cpp
+    src/XSP/Hach/ArgumentParser.cpp
+    src/XSP/Hach/CommandRegistry.cpp
     src/XSP/Hach/CommandProcessor.cpp
     src/XSP/Hach/SoftwareResponse.cpp
     src/XSP/Hach/Runtime.cpp
