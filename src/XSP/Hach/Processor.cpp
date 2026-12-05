@@ -31,7 +31,7 @@ ProcessorResult Processor::execute(const atx::Request& request) {
         const auto uptime = std::chrono::steady_clock::now() - started_at_;
         const bool healthy = state_ == State::running;
         lock.unlock();
-        return CommandProcessor::execute(request.payload, uptime, healthy);
+        return CommandProcessor::execute(request.payload, uptime, healthy, request.request_id);
     }
     return {false, {}, {"unknown_operation", "ATX operation is not recognized"}};
 }
