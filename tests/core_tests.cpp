@@ -26,6 +26,56 @@ void test_operation_registry() {
     require(!xenon::atx::is_known_operation(99), "unknown token is rejected");
 }
 
+void test_context_registry() {
+    using xenon::atx::ContextField;
+    require(xenon::atx::context_field_code(ContextField::what) == 101, "WHAT context ID is 101");
+    require(xenon::atx::context_field_code(ContextField::who) == 102, "WHO context ID is 102");
+    require(xenon::atx::context_field_code(ContextField::when) == 103, "WHEN context ID is 103");
+    require(xenon::atx::context_field_code(ContextField::where) == 104, "WHERE context ID is 104");
+    require(xenon::atx::context_field_code(ContextField::how) == 105, "HOW context ID is 105");
+    require(xenon::atx::context_field_code(ContextField::why) == 106, "WHY context ID is 106");
+    require(!xenon::atx::is_known_context_field(107), "unknown context ID is rejected");
+
+    xenon::atx::Request request;
+    request.context = {
+        {xenon::atx::ATX_CTX_WHAT, "schedule a reminder"},
+        {xenon::atx::ATX_CTX_WHO, "requesting user"},
+        {xenon::atx::ATX_CTX_WHEN, "tomorrow"},
+        {xenon::atx::ATX_CTX_WHERE, "current Discord server"},
+        {xenon::atx::ATX_CTX_HOW, "send a private notification"},
+        {xenon::atx::ATX_CTX_WHY, "user requested it"}
+    };
+    const auto what = xenon::atx::context_value(request, ContextField::what);
+    const auto why = xenon::atx::context_value(request, ContextField::why);
+    require(what.has_value() && *what == "schedule a reminder", "XSP can read WHAT context");
+    require(why.has_value() && *why == "user requested it", "XSP can read WHY context");
+    require(!xenon::atx::context_value(request, ContextField::where).has_value() == false,
+            "XSP can read WHERE context");
+}
+
+void test_context_validation() {
+    xenon::xsp::Processor processor;
+    xenon::atx_service::Service service(processor);
+
+    xenon::atx::Request unknown;
+    unknown.request_id = "unknown-context";
+    unknown.context = {{107, "not registered"}};
+    const auto unknown_response = service.dispatch(unknown);
+    require(unknown_response.error.has_value(), "unknown context ID returns an error");
+    require(unknown_response.error->code == "unknown_context_field", "unknown context error is typed");
+
+    xenon::atx::Request duplicate;
+    duplicate.request_id = "duplicate-context";
+    duplicate.context = {
+        {xenon::atx::ATX_CTX_WHAT, "first"},
+        {xenon::atx::ATX_CTX_WHAT, "second"}
+    };
+    const auto duplicate_response = service.dispatch(duplicate);
+    require(duplicate_response.error.has_value(), "duplicate context ID returns an error");
+    require(duplicate_response.error->code == "duplicate_context_field",
+            "duplicate context error is typed");
+}
+
 void test_hach_request_response_path() {
     xenon::hach::Runtime runtime;
     require(runtime.initialize(), "Hach initializes XSP through ATX Service and CP");
@@ -128,6 +178,8 @@ void test_hach_shutdown() {
 
 int main() {
     test_operation_registry();
+    test_context_registry();
+    test_context_validation();
     test_hach_request_response_path();
     test_validation();
     test_response_contract();
