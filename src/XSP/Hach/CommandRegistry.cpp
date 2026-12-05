@@ -1,0 +1,85 @@
+#include "xenon/XSP/Hach/CommandRegistry.hpp"
+#include <algorithm>
+#include <cctype>
+#include <sstream>
+#include <utility>
+
+namespace xenon::hach {
+std::string CommandRegistry::normalize(std::string_view value) {
+    std::string result{value};
+    for (char& character : result)
+        character = static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
+    return result;
+}
+bool CommandRegistry::add(CommandDefinition command) {
+    command.name = normalize(command.name);
+    if (command.name.empty() || !command.handler || command.description.empty()) return false;
+    for (auto& alias : command.aliases) {
+        alias = normalize(alias);
+        if (alias.empty() || alias == command.name) return false;
+    }
+    std::sort(command.aliases.begin(), command.aliases.end());
+    if (std::adjacent_find(command.aliases.begin(), command.aliases.end()) != command.aliases.end())
+        return false;
+
+    const std::lock_guard lock{mutex_};
+    const auto conflicts = [this](const std::string& name) {
+        return std::any_of(commands_.begin(), commands_.end(), [&name](const auto& existing) {
+            if (existing.name == name) return true;
+            return std::find(existing.aliases.begin(), existing.aliases.end(), name) != existing.aliases.end();
+        });
+    };
+    if (conflicts(command.name)) return false;
+    for (const auto& alias : command.aliases) if (conflicts(alias)) return false;
+    commands_.push_back(std::move(command));
+    return true;
+}
+ProcessorResult CommandRegistry::execute(const ParsedCommand& parsed,
+    std::chrono::steady_clock::duration uptime, bool runtime_healthy) const {
+    CommandDefinition selected;
+    {
+        const std::lock_guard lock{mutex_};
+        const auto found = std::find_if(commands_.begin(), commands_.end(), [&parsed](const auto& command) {
+            return command.name == parsed.name ||
+                std::find(command.aliases.begin(), command.aliases.end(), parsed.name) != command.aliases.end();
+        });
+        if (found == commands_.end())
+            return {true, "Unknown command: " + parsed.name + ". Use help to see available commands.", {}};
+        selected = *found;
+    }
+    CommandContext context{selected.name, parsed.raw_arguments, parsed.arguments, uptime, runtime_healthy};
+    try {
+        return selected.handler(context);
+    } catch (const std::exception& error) {
+        return {false, {}, {"command_execution_failed", error.what()}};
+    } catch (...) {
+        return {false, {}, {"command_execution_failed", "Command handler failed unexpectedly"}};
+    }
+}
+std::string CommandRegistry::help() const {
+    std::vector<CommandDefinition> snapshot;
+    {
+        const std::lock_guard lock{mutex_};
+        snapshot = commands_;
+    }
+    std::sort(snapshot.begin(), snapshot.end(), [](const auto& left, const auto& right) {
+        return left.name < right.name;
+    });
+    std::ostringstream output;
+    output << "**Xenon commands**";
+    for (const auto& command : snapshot) {
+        output << '\n' << command.name;
+        if (!command.usage.empty()) output << ' ' << command.usage;
+        output << " — " << command.description;
+        if (!command.aliases.empty()) {
+            output << " (";
+            for (std::size_t index = 0; index < command.aliases.size(); ++index) {
+                if (index != 0) output << ", ";
+                output << command.aliases[index];
+            }
+            output << ')';
+        }
+    }
+    return output.str();
+}
+}
