@@ -32,6 +32,26 @@ bool valid_key(std::string_view value, bool allow_question) {
     return true;
 }
 
+bool has_visible_text(std::string_view value) {
+    for (const unsigned char character : value) {
+        if (
+            character != ' '
+            && character != '\\t'
+            && character != '\\r'
+            && character != '\\n'
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool is_single_line(std::string_view value) {
+    return value.find('\\n') == std::string_view::npos
+        && value.find('\\r') == std::string_view::npos;
+}
+
 }
 
 std::string CommandRegistry::normalize(std::string_view value) {
@@ -57,7 +77,15 @@ bool CommandRegistry::add(CommandDefinition command) {
         return false;
     }
 
-    if (command.description.empty()) {
+    if (!has_visible_text(command.description)) {
+        return false;
+    }
+
+    if (!is_single_line(command.description)) {
+        return false;
+    }
+
+    if (!is_single_line(command.usage)) {
         return false;
     }
 
