@@ -230,7 +230,7 @@ void test_hach_command_engine() {
     );
 
     const auto whitespace_only = xenon::hach::ArgumentParser::parse(
-        " \\t\\r\\n"
+        " \t\r\n"
     );
 
     require(
@@ -238,12 +238,12 @@ void test_hach_command_engine() {
         "parser should treat whitespace-only input as an empty command"
     );
 
-    require(
+        !xenon::hach::ArgumentParser::parse(R"(echo"invalid)").success,
         !xenon::hach::ArgumentParser::parse("echo\\"invalid").success,
         "parser should reject quotes inside command names"
     );
 
-    require(
+        !xenon::hach::ArgumentParser::parse(R"(echo\invalid)").success,
         !xenon::hach::ArgumentParser::parse("echo\\\\invalid").success,
         "parser should reject escape characters inside command names"
     );
