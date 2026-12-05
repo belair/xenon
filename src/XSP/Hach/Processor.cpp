@@ -1,8 +1,9 @@
 #include "xenon/XSP/Hach/Processor.hpp"
 #include "xenon/XSP/Hach/CommandProcessor.hpp"
+
 namespace xenon::hach {
 ProcessorResult Processor::execute(const atx::Request& request) {
-    const std::lock_guard lock{mutex_};
+    std::unique_lock lock{mutex_};
     if (request.operation == atx::Operation::initialize) {
         if (state_ == State::stopped)
             return {false, {}, {"hach_stopped", "A stopped Hach runtime cannot be restarted"}};
@@ -27,8 +28,10 @@ ProcessorResult Processor::execute(const atx::Request& request) {
     if (state_ == State::stopped)
         return {false, {}, {"hach_stopped", "Hach is shut down"}};
     if (request.operation == atx::Operation::process) {
-        return CommandProcessor::execute(request.payload,
-            std::chrono::steady_clock::now() - started_at_, state_ == State::running);
+        const auto uptime = std::chrono::steady_clock::now() - started_at_;
+        const bool healthy = state_ == State::running;
+        lock.unlock();
+        return CommandProcessor::execute(request.payload, uptime, healthy);
     }
     return {false, {}, {"unknown_operation", "ATX operation is not recognized"}};
 }
