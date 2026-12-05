@@ -42,7 +42,7 @@ bool load_dotenv(const std::string& path) {
 
         const std::string key = trim(line.substr(0, separator));
         std::string value = trim(line.substr(separator + 1));
-        if (key.empty()) continue;
+        if (key != "DISCORD_TOKEN") continue;
 
         if (value.size() >= 2 &&
             ((value.front() == '"' && value.back() == '"') ||
