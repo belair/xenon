@@ -13,5 +13,12 @@ atx::Response Application::initialize() {
 atx::Response Application::submit(const atx::Request& request) {
     return atlanta_.submit(request);
 }
+atx::Response Application::shutdown() {
+    atx::Request request;
+    request.request_id = "xenon-shutdown";
+    request.destination = atx::Destination::hach;
+    request.operation = atx::Operation::shutdown;
+    return atlanta_.submit(request);
+}
 bool Application::is_running() const { return hach_.is_running(); }
 }

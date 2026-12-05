@@ -24,3 +24,34 @@ void test_binary_codec_rejects_invalid_destination() {
     require(!static_cast<bool>(decoded), "invalid destination must be rejected");
     require(decoded.error == "unknown_destination", "invalid destination error should be clear");
 }
+void test_binary_response_codec_round_trip() {
+    xenon::atx::Response original;
+    original.request_id = "resp-01";
+    original.responder = xenon::atx::HACH_ADDRESS;
+    original.operation = xenon::atx::Operation::response;
+    original.request_operation = xenon::atx::Operation::process;
+    original.status = xenon::atx::Status::success;
+    original.result = "processed";
+    const auto bytes = xenon::atx::BinaryCodec::encode(original);
+    const auto decoded = xenon::atx::BinaryCodec::decode_response(bytes);
+    require(static_cast<bool>(decoded), "binary response should decode");
+    require(decoded.response->request_id == original.request_id, "response ID should round trip");
+    require(decoded.response->responder == original.responder, "responder should round trip");
+    require(decoded.response->result == original.result, "response result should round trip");
+    require(decoded.response->request_operation == original.request_operation, "original operation should round trip");
+}
+void test_binary_response_codec_round_trip_error() {
+    xenon::atx::Response original;
+    original.request_id = "resp-err";
+    original.responder = xenon::atx::CP_ADDRESS;
+    original.operation = xenon::atx::Operation::error;
+    original.request_operation = xenon::atx::Operation::process;
+    original.status = xenon::atx::Status::failure;
+    original.error = xenon::atx::Error{"bad_request", "Request rejected"};
+    const auto bytes = xenon::atx::BinaryCodec::encode(original);
+    const auto decoded = xenon::atx::BinaryCodec::decode_response(bytes);
+    require(static_cast<bool>(decoded), "binary error response should decode");
+    require(decoded.response->error.has_value(), "error details should be present");
+    require(decoded.response->error->code == "bad_request", "error code should round trip");
+    require(decoded.response->error->message == "Request rejected", "error message should round trip");
+}

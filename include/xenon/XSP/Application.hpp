@@ -9,6 +9,7 @@ public:
     Application();
     [[nodiscard]] atx::Response initialize();
     [[nodiscard]] atx::Response submit(const atx::Request&);
+    [[nodiscard]] atx::Response shutdown();
     [[nodiscard]] bool is_running() const;
 private:
     cp::Endpoint cp_;
