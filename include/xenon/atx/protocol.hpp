@@ -38,7 +38,8 @@ struct Request {
 struct Response {
     std::uint16_t version{protocol_version};
     std::string request_id;
-    Operation operation{Operation::process};
+    Operation operation{Operation::response};
+    Operation request_operation{Operation::process};
     Status status{Status::success};
     std::string result;
     std::optional<Error> error;
