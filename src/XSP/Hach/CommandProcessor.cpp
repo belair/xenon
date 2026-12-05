@@ -88,7 +88,7 @@ CommandRegistry& builtins() {
             [](const CommandContext& context) {
                 if (context.runtime_healthy) {
                     return success(
-                        "Hach status: operational\n"
+                        "Hach: running\n"
                         "Command processor: ready\n"
                         "Command registry: ready"
                     );
