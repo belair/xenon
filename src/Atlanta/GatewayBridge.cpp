@@ -1,7 +1,5 @@
 #include "xenon/Atlanta/GatewayBridge.hpp"
 
-#include <utility>
-
 namespace xenon::atlanta {
 GatewayBridge::GatewayBridge(Transport& transport, BinaryFrameAdapter& adapter) noexcept
     : transport_(transport), adapter_(adapter) {}

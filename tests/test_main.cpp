@@ -36,5 +36,5 @@ int main() {
     test_cp_processes_its_own_requests();
     test_hach_lifecycle_and_software_response();
     test_application_lifecycle();
-    std::cout << "All Xenon tests passed\\n";
+    std::cout << "All Xenon tests passed\n";
 }

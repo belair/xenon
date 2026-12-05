@@ -1,5 +1,6 @@
 #include "support/Test.hpp"
 #include "xenon/Atlanta/ATX/RequestValidator.hpp"
+#include "xenon/Atlanta/ATX/Limits.hpp"
 #include <string>
 void test_atx_request_validation(){
 using namespace xenon::atx; Request r; r.request_id="valid";

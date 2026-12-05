@@ -1,12 +1,13 @@
 #include "xenon/Atlanta/ATX/BinaryCodec.hpp"
 #include "xenon/Atlanta/ATX/Address.hpp"
-#include "xenon/Atlanta/ATX/Limits.hpp"
+#include <limits>
 #include <utility>
 
 namespace xenon::atx {
 namespace {
 constexpr std::size_t REQUEST_HEADER_SIZE = 9;
 constexpr std::size_t RESPONSE_HEADER_SIZE = 18;
+constexpr std::uint32_t MAX_FIELD_SIZE = 4U * 1024U * 1024U;
 void write_u16(std::vector<std::uint8_t>& out, std::uint16_t value) {
     out.push_back(static_cast<std::uint8_t>((value >> 8U) & 0xffU));
     out.push_back(static_cast<std::uint8_t>(value & 0xffU));
@@ -35,12 +36,9 @@ bool valid_status(std::uint8_t value) {
 }
 }
 std::vector<std::uint8_t> BinaryCodec::encode(const Request& request) {
-    if (request.version != PROTOCOL_VERSION ||
-        !is_known_destination(destination_address(request.destination)) ||
-        !is_request_operation(request.operation) ||
-        request.request_id.empty() ||
-        request.request_id.size() > MAX_REQUEST_ID_SIZE ||
-        request.payload.size() > MAX_PAYLOAD_SIZE) return {};
+    if (request.request_id.empty() ||
+        request.request_id.size() > std::numeric_limits<std::uint16_t>::max() ||
+        request.payload.size() > MAX_FIELD_SIZE) return {};
     std::vector<std::uint8_t> output;
     output.reserve(REQUEST_HEADER_SIZE + request.request_id.size() + request.payload.size());
     output.push_back(request.version);
@@ -56,7 +54,7 @@ DecodeResult BinaryCodec::decode(std::span<const std::uint8_t> data) {
     if (data.size() < REQUEST_HEADER_SIZE) return {std::nullopt, "frame_too_short"};
     const auto id_size = static_cast<std::size_t>(read_u16(data, 3));
     const auto payload_size = static_cast<std::size_t>(read_u32(data, 5));
-    if (payload_size > MAX_PAYLOAD_SIZE) return {std::nullopt, "payload_too_large"};
+    if (payload_size > MAX_FIELD_SIZE) return {std::nullopt, "payload_too_large"};
     if (data.size() != REQUEST_HEADER_SIZE + id_size + payload_size)
         return {std::nullopt, "frame_size_mismatch"};
     if (data[0] != PROTOCOL_VERSION) return {std::nullopt, "unsupported_protocol_version"};
@@ -78,18 +76,11 @@ std::vector<std::uint8_t> BinaryCodec::encode(const Response& response) {
     const std::string empty;
     const auto& error_code = response.error ? response.error->code : empty;
     const auto& error_message = response.error ? response.error->message : empty;
-    if (response.version != PROTOCOL_VERSION ||
-        !is_known_destination(response.responder) ||
-        !is_request_operation(response.request_operation) ||
-        (response.operation != Operation::response && response.operation != Operation::error) ||
-        !valid_status(static_cast<std::uint8_t>(response.status)) ||
-        ((response.status == Status::failure) != response.error.has_value()) ||
-        ((response.operation == Operation::error) != (response.status == Status::failure)) ||
-        response.request_id.empty() ||
-        response.request_id.size() > MAX_REQUEST_ID_SIZE ||
-        response.result.size() > MAX_RESULT_SIZE ||
-        error_code.size() > MAX_ERROR_CODE_SIZE ||
-        error_message.size() > MAX_ERROR_MESSAGE_SIZE) return {};
+    if (response.request_id.empty() ||
+        response.request_id.size() > std::numeric_limits<std::uint16_t>::max() ||
+        response.result.size() > MAX_FIELD_SIZE ||
+        error_code.size() > std::numeric_limits<std::uint16_t>::max() ||
+        error_message.size() > MAX_FIELD_SIZE) return {};
     std::vector<std::uint8_t> output;
     output.reserve(RESPONSE_HEADER_SIZE + response.request_id.size() + response.result.size() +
                    error_code.size() + error_message.size());
@@ -115,7 +106,7 @@ ResponseDecodeResult BinaryCodec::decode_response(std::span<const std::uint8_t> 
     const auto result_size = static_cast<std::size_t>(read_u32(data, 8));
     const auto code_size = static_cast<std::size_t>(read_u16(data, 12));
     const auto message_size = static_cast<std::size_t>(read_u32(data, 14));
-    if (result_size > MAX_RESULT_SIZE || message_size > MAX_ERROR_MESSAGE_SIZE)
+    if (result_size > MAX_FIELD_SIZE || message_size > MAX_FIELD_SIZE)
         return {std::nullopt, "field_too_large"};
     if (data[0] != PROTOCOL_VERSION) return {std::nullopt, "unsupported_protocol_version"};
     if (!is_known_destination(data[1])) return {std::nullopt, "unknown_responder"};
@@ -148,8 +139,7 @@ ResponseDecodeResult BinaryCodec::decode_response(std::span<const std::uint8_t> 
     } else if (code_size != 0U || message_size != 0U) {
         return {std::nullopt, "unexpected_error_fields"};
     }
-    if ((response.status == Status::failure) != response.error.has_value() ||
-        ((response.operation == Operation::error) != (response.status == Status::failure)))
+    if ((response.status == Status::failure) != response.error.has_value())
         return {std::nullopt, "response_status_mismatch"};
     return {std::move(response), {}};
 }
