@@ -78,6 +78,24 @@ void test_response_contract() {
             "ATX SR preserves the originating request operation");
 }
 
+void test_error_response_contract() {
+    xenon::xsp::Processor processor;
+    xenon::atx_service::Service service(processor);
+    const xenon::atx::Request process{
+        xenon::atx::protocol_version, "failure-contract",
+        xenon::atx::Operation::process, "payload"
+    };
+    const auto response = service.dispatch(process);
+    require(response.status == xenon::atx::Status::failure,
+            "processing before initialization returns failure");
+    require(response.operation == xenon::atx::Operation::error,
+            "failed ATX SR uses error operation token");
+    require(response.request_operation == xenon::atx::Operation::process,
+            "error ATX SR preserves originating request operation");
+    require(response.error.has_value() && response.error->code == "not_initialized",
+            "error ATX SR contains a stable error code");
+}
+
 void test_processor_lifecycle() {
     xenon::xsp::Processor processor;
     const xenon::atx::Request process{xenon::atx::protocol_version, "early", xenon::atx::Operation::process, "payload"};
@@ -113,6 +131,7 @@ int main() {
     test_hach_request_response_path();
     test_validation();
     test_response_contract();
+    test_error_response_contract();
     test_processor_lifecycle();
     test_hach_shutdown();
     std::cout << "All Xenon core tests passed\n";
