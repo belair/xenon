@@ -62,6 +62,16 @@ void test_hach_command_engine() {
     require(!xenon::hach::ArgumentParser::parse("echo trailing\\").success,
             "parser should reject an unfinished escape");
 
+    require(xenon::hach::CommandProcessor::register_command({"test-custom", {"tc"},
+        "test externally registered commands", "<value>",
+        [](const xenon::hach::CommandContext& context) {
+            return xenon::hach::ProcessorResult{true, "custom: " + context.raw_arguments, {}};
+        }}), "Hach should expose runtime command registration");
+    const auto custom = run_command(runtime, "tc registered");
+    require(custom.status == xenon::atx::Status::success &&
+            custom.result == "custom: registered",
+            "runtime-registered commands should execute through Hach");
+
     xenon::hach::CommandRegistry registry;
     require(registry.add({"sample", {"s"}, "sample command", "<value>",
         [](const xenon::hach::CommandContext& context) {
