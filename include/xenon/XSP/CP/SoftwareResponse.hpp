@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xenon/atx/protocol.hpp"
+#include "xenon/Atlanta/ATX/Protocol.hpp"
 
 #include <string>
 
@@ -15,11 +15,13 @@ struct ProcessorResult {
 class SoftwareResponse final {
 public:
     [[nodiscard]] static atx::Response success(
-        const atx::Request& request, std::string result);
+        const atx::Request& request, std::uint8_t responder, std::string result);
     [[nodiscard]] static atx::Response failure(
-        const atx::Request& request, std::string code, std::string message);
+        const atx::Request& request, std::uint8_t responder,
+        std::string code, std::string message);
     [[nodiscard]] static atx::Response from_result(
-        const atx::Request& request, const ProcessorResult& result);
+        const atx::Request& request, std::uint8_t responder,
+        const ProcessorResult& result);
 };
 
 } // namespace xenon::cp

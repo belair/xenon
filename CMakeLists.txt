@@ -1,18 +1,20 @@
 cmake_minimum_required(VERSION 3.20)
-project(Xenon VERSION 0.1.0 LANGUAGES CXX)
+project(Xenon VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(xenon_core
-    src/atx/operation.cpp
-    src/cp/software_response.cpp
-    src/xsp/processor.cpp
-    src/atx_service/service.cpp
-    src/atlanta/interface.cpp
-    src/hach/runtime.cpp
+    src/Atlanta/ATX/Protocol.cpp
+    src/Atlanta/ATXService.cpp
+    src/Atlanta/Interface.cpp
+    src/XSP/CP/SoftwareResponse.cpp
+    src/XSP/CP/Endpoint.cpp
+    src/XSP/Hach/Processor.cpp
+    src/XSP/Hach/Runtime.cpp
 )
+
 target_include_directories(xenon_core PUBLIC include)
 target_compile_features(xenon_core PUBLIC cxx_std_20)
 
