@@ -5,7 +5,6 @@
 
 #include <cstdlib>
 #include <iostream>
-#include <string>
 
 namespace {
 
@@ -57,8 +56,23 @@ void test_validation() {
 
 void test_processor_lifecycle() {
     xenon::xsp::Processor processor;
+    const xenon::atx::Request process{xenon::atx::protocol_version, "early", xenon::atx::Operation::process, "payload"};
+    const auto early = processor.execute(process);
+    require(!early.succeeded, "processing before initialization fails");
+    require(early.error.code == "not_initialized", "pre-initialization error is typed");
+
+    const xenon::atx::Request initialize{xenon::atx::protocol_version, "init", xenon::atx::Operation::initialize, {}};
+    require(processor.execute(initialize).succeeded, "processor initializes");
+
     const xenon::atx::Request health{xenon::atx::protocol_version, "health", xenon::atx::Operation::health_check, {}};
-    require(service_placeholder, "placeholder");
+    const auto health_result = processor.execute(health);
+    require(health_result.succeeded && health_result.value == "ready", "health check reports ready");
+
+    const xenon::atx::Request shutdown{xenon::atx::protocol_version, "shutdown", xenon::atx::Operation::shutdown, {}};
+    require(processor.execute(shutdown).succeeded, "processor shuts down cleanly");
+    require(!processor.is_running(), "processor reports stopped");
+    const auto after_shutdown = processor.execute(health);
+    require(!after_shutdown.succeeded, "processor rejects work after shutdown");
 }
 
 } // namespace
@@ -67,5 +81,6 @@ int main() {
     test_operation_registry();
     test_hach_request_response_path();
     test_validation();
+    test_processor_lifecycle();
     std::cout << "All Xenon core tests passed\n";
 }
