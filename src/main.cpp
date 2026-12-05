@@ -7,6 +7,7 @@
 #include <iostream>
 #include <string>
 #include <thread>
+#include <utility>
 
 #ifdef XENON_HAS_DPP
 #include "xenon/Atlanta/DppGateway.hpp"
@@ -20,9 +21,9 @@ void request_shutdown(int) {
 }
 
 std::string trim(std::string value) {
-    const auto first = value.find_first_not_of(" \\t\\r\\n");
+    const auto first = value.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return {};
-    const auto last = value.find_last_not_of(" \\t\\r\\n");
+    const auto last = value.find_last_not_of(" \t\r\n");
     return value.substr(first, last - first + 1);
 }
 
@@ -52,6 +53,7 @@ bool load_dotenv(const std::string& path) {
             if (comment != std::string::npos) value = trim(value.substr(0, comment));
         }
 
+        // Existing process environment values take precedence over .env.
         if (std::getenv(key.c_str()) != nullptr) continue;
 #ifdef _WIN32
         _putenv_s(key.c_str(), value.c_str());
@@ -66,7 +68,7 @@ bool succeeded(const xenon::atx::Response& response) {
     if (response.status == xenon::atx::Status::success) return true;
     std::cerr << "Xenon operation failed";
     if (response.error) std::cerr << ": " << response.error->message;
-    std::cerr << '\\n';
+    std::cerr << '\n';
     return false;
 }
 }
@@ -82,22 +84,22 @@ int main() {
 
 #ifdef XENON_HAS_DPP
     const char* token = std::getenv("XENON_DISCORD_TOKEN");
-    if (token == nullptr || *token == '\\0') {
-        std::cerr << "XENON_DISCORD_TOKEN is missing. Add it to .env or the process environment.\\n";
+    if (token == nullptr || *token == '\0') {
+        std::cerr << "XENON_DISCORD_TOKEN is missing. Add it to .env or the process environment.\n";
         static_cast<void>(application.shutdown());
         return 2;
     }
 
     xenon::atlanta::DppGateway gateway{token};
     if (!application.start_transport(gateway)) {
-        std::cerr << "Unable to start the Discord Gateway.\\n";
+        std::cerr << "Unable to start the Discord Gateway.\n";
         static_cast<void>(application.shutdown());
         return 3;
     }
 
-    std::cout << "Xenon Discord Gateway is starting.\\n";
+    std::cout << "Xenon Discord Gateway is starting.\n";
 #else
-    std::cerr << "Xenon was built without D++ support. Install D++ and rebuild to enable Discord.\\n";
+    std::cerr << "Xenon was built without D++ support. Install D++ and rebuild to enable Discord.\n";
     static_cast<void>(application.shutdown());
     return 4;
 #endif
