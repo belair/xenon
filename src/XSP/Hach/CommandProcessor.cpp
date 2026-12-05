@@ -29,7 +29,7 @@ const CommandRegistry& builtins() {
     static CommandRegistry registry;
     static const bool initialized = [&registry] {
         (void)registry.add({"help", {"commands", "?"}, "show registered commands", "",
-            [&registry](const CommandContext&) { return success(registry.help()); }});
+            [](const CommandContext&) { return success(registry.help()); }});
         (void)registry.add({"ping", {"latency"}, "check whether Xenon responds", "",
             [](const CommandContext&) { return success("Pong. Xenon is responding."); }});
         (void)registry.add({"health", {"status"}, "inspect runtime health", "",
