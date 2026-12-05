@@ -112,6 +112,7 @@ int main() {
     test_operation_registry();
     test_hach_request_response_path();
     test_validation();
+    test_response_contract();
     test_processor_lifecycle();
     test_hach_shutdown();
     std::cout << "All Xenon core tests passed\n";
