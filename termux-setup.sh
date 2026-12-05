@@ -17,11 +17,11 @@ if [ ! -f "$PREFIX/include/dpp/dpp.h" ] || [ ! -f "$PREFIX/lib/libdpp.so" ]; the
         -DDPP_NO_VCPKG=ON \
         -DDPP_NO_CONAN=ON
     cmake --build "$workdir/build" --parallel 2
-    cmake --install "$workdir/build"
+    cmake --install "$workdir"
 fi
 
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXENON_WITH_DPP=ON
 cmake --build build --parallel 2
 
 echo
-echo "Xenon is built. Set XENON_DISCORD_TOKEN before running ./build/xenon"
+echo "Build complete. Put XENON_DISCORD_TOKEN=... in .env, then run ./build/xenon"

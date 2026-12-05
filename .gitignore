@@ -1,6 +1,9 @@
+.env
+.env.*
+!.env.example
 /build/
 /cmake-build-*/
-/.cache/
+.cache/
 *.o
 *.a
 *.so
