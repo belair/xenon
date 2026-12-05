@@ -92,5 +92,5 @@ int main() {
     test_validation();
     test_processor_lifecycle();
     test_hach_shutdown();
-    std::cout << "All Xenon core tests passed\\n";
+    std::cout << "All Xenon core tests passed\n";
 }
