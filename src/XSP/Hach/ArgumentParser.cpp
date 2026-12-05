@@ -45,9 +45,26 @@ ParseResult ArgumentParser::parse(std::string_view input) {
 
     ParsedCommand parsed;
 
-    parsed.name = lower(
-        std::string{input.substr(begin, name_end - begin)}
+    const std::string_view command_name = input.substr(
+        begin,
+        name_end - begin
     );
+
+    for (const char character : command_name) {
+        if (
+            character == '\'' ||
+            character == '"' ||
+            character == '\\'
+        ) {
+            return {
+                false,
+                {},
+                "A command name cannot contain quotes or escape characters"
+            };
+        }
+    }
+
+    parsed.name = lower(std::string{command_name});
 
     std::size_t raw_begin = name_end;
 
