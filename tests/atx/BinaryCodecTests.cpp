@@ -55,3 +55,22 @@ void test_binary_response_codec_round_trip_error() {
     require(decoded.response->error->code == "bad_request", "error code should round trip");
     require(decoded.response->error->message == "Request rejected", "error message should round trip");
 }
+
+void test_binary_codec_rejects_invalid_request_operation_on_encode() {
+    xenon::atx::Request request;
+    request.request_id = "invalid-op";
+    request.operation = xenon::atx::Operation::response;
+    require(xenon::atx::BinaryCodec::encode(request).empty(),
+            "request encoder must reject response-only operations");
+}
+
+void test_binary_codec_rejects_response_status_operation_mismatch() {
+    xenon::atx::Response response;
+    response.request_id = "mismatch";
+    response.responder = xenon::atx::CP_ADDRESS;
+    response.operation = xenon::atx::Operation::error;
+    response.request_operation = xenon::atx::Operation::process;
+    response.status = xenon::atx::Status::success;
+    require(xenon::atx::BinaryCodec::encode(response).empty(),
+            "response encoder must reject mismatched status and operation");
+}
