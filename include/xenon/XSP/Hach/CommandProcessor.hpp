@@ -8,6 +8,7 @@ class CommandProcessor final {
 public:
     [[nodiscard]] static bool register_command(CommandDefinition command);
     [[nodiscard]] static ProcessorResult execute(std::string_view input,
-        std::chrono::steady_clock::duration uptime, bool runtime_healthy);
+        std::chrono::steady_clock::duration uptime, bool runtime_healthy,
+        std::string_view request_id = {});
 };
 }
