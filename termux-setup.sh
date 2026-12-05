@@ -8,7 +8,7 @@ workdir="$HOME/.cache/xenon-dpp"
 if [ ! -f "$PREFIX/include/dpp/dpp.h" ] || [ ! -f "$PREFIX/lib/libdpp.so" ]; then
     rm -rf "$workdir"
     mkdir -p "$(dirname "$workdir")"
-    git clone --depth 1 https://github.com/brainboxdotcc/DPP.git "$workdir"
+    git clone --depth 1 --branch v10.1.7 https://github.com/brainboxdotcc/DPP.git "$workdir"
     cmake -S "$workdir" -B "$workdir/build" -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$PREFIX" \
@@ -24,4 +24,5 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXENON_WITH_DPP=ON
 cmake --build build --parallel 2
 
 echo
-echo "Build complete. Put XENON_DISCORD_TOKEN=... in .env, then run ./build/xenon"
+echo "Build complete."
+echo "Set DISCORD_TOKEN=... in .env, then run ./build/xenon"
