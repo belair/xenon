@@ -36,7 +36,8 @@ bool CommandRegistry::add(CommandDefinition command) {
     return true;
 }
 ProcessorResult CommandRegistry::execute(const ParsedCommand& parsed,
-    std::chrono::steady_clock::duration uptime, bool runtime_healthy) const {
+    std::chrono::steady_clock::duration uptime, bool runtime_healthy,
+    std::string_view request_id) const {
     CommandDefinition selected;
     {
         const std::lock_guard lock{mutex_};
@@ -48,7 +49,7 @@ ProcessorResult CommandRegistry::execute(const ParsedCommand& parsed,
             return {true, "Unknown command: " + parsed.name + ". Use help to see available commands.", {}};
         selected = *found;
     }
-    CommandContext context{selected.name, parsed.raw_arguments, parsed.arguments, uptime, runtime_healthy};
+    CommandContext context{selected.name, std::string{request_id}, parsed.raw_arguments, parsed.arguments, uptime, runtime_healthy};
     try {
         return selected.handler(context);
     } catch (const std::exception& error) {
