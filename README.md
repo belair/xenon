@@ -1,24 +1,50 @@
 # Xenon
 
-Xenon is a Discord bot built around the Hach architecture.
+Xenon is a Discord bot built around the **Hach** system architecture. Its core is implemented in **C++20**.
 
-The implementation is intentionally divided into a Discord-facing interface, a numeric operation protocol, and a processing core. Discord commands are not part of the initial implementation; the core architecture is being established first.
+The project separates the Discord-facing interface from the internal operation protocol and processing engine. The core is being implemented before the Discord gateway adapter and before any user-facing commands.
 
 ## Architecture
 
-- **Atlanta** — the Discord-facing interface. It receives platform events and presents responses.
-- **ATX Service** — translates Atlanta requests into ATX operations and routes them to the processor.
-- **ATX** — the numeric operation protocol exchanged between Atlanta and XSP. Each assigned number identifies one operation.
-- **CP** — the processing/control boundary. It contains **ATX SR (Software Response)**, which represents processor results for the service/interface.
-- **XSP (Xenon Software Processor)** — executes operations and produces software responses.
-- **Hach** — the system architecture that defines how these components interact.
+- **Hach** — system architecture and composition root.
+- **Atlanta** — platform-facing interface boundary. It currently accepts platform-neutral requests; Discord integration is intentionally deferred.
+- **ATX Service** — validates and dispatches ATX requests.
+- **ATX** — numeric operation protocol. Each number has one stable operation meaning.
+- **XSP (Xenon Software Processor)** — executes internal operations.
+- **CP** — constructs processor responses.
+- **ATX SR (Software Response)** — the structured response returned by CP through ATX Service to Atlanta.
 
-See [Architecture](docs/architecture.md) and the [ATX operation registry](docs/atx-operations.md).
+See [Architecture](docs/architecture.md), [ATX protocol](docs/atx-operations.md), and [Core implementation](docs/core-implementation.md).
 
-## Current development scope
+## Build
 
-The first milestone establishes the architecture and protocol contracts. It does not implement Discord slash commands, message commands, or command handlers.
+Requirements:
+- CMake 3.20 or newer
+- A C++20 compiler (GCC 10+, Clang 12+, or a recent MSVC)
 
-## Runtime target
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
 
-The bot is intended to run on Android through Termux. The implementation language and concrete Discord transport library remain to be finalized before runtime code is committed.
+The core has no third-party runtime dependencies.
+
+## Current scope
+
+Implemented:
+- Hach runtime composition
+- Atlanta's platform-neutral interface boundary
+- ATX Service validation and dispatch
+- Numeric ATX operation registry
+- XSP initialization, processing, health check, and shutdown lifecycle
+- CP-owned ATX SR success and error responses
+- Core tests and continuous integration
+
+Not implemented yet:
+- Discord gateway/client integration
+- Slash, prefix, or message commands
+- Command registration or handlers
+- Product features built on top of commands
+
+The intended deployment target remains Android through Termux. Discord integration will be added after the core architecture is established and tested.
