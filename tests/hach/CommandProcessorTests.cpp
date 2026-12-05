@@ -3,6 +3,7 @@
 #include "xenon/Atlanta/ATX/Response.hpp"
 #include "xenon/XSP/Hach/ArgumentParser.hpp"
 #include "xenon/XSP/Hach/CommandRegistry.hpp"
+#include "xenon/XSP/Hach/CommandProcessor.hpp"
 #include "xenon/XSP/Hach/Runtime.hpp"
 #include <stdexcept>
 #include <string>
