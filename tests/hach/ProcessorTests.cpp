@@ -4,6 +4,9 @@
 #include "xenon/Atlanta/ATX/Response.hpp"
 #include "xenon/XSP/Hach/Runtime.hpp"
 
+#include <string>
+#include <utility>
+
 namespace {
 
 xenon::atx::Request make_request(
