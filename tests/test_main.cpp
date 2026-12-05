@@ -1,5 +1,8 @@
 #include <iostream>
 void test_binary_codec_round_trip();
+void test_binary_codec_rejects_invalid_request_operation_on_encode();
+void test_binary_codec_rejects_response_status_operation_mismatch();
+void test_atx_request_validation_rejects_oversized_payload();
 void test_gateway_bridge_transports_binary_request_and_response();
 void test_gateway_bridge_rejects_duplicate_start();
 void test_atlanta_binary_frame_adapter_round_trip();
@@ -16,6 +19,9 @@ void test_hach_lifecycle_and_software_response();
 void test_application_lifecycle();
 int main() {
     test_binary_codec_round_trip();
+    test_binary_codec_rejects_invalid_request_operation_on_encode();
+    test_binary_codec_rejects_response_status_operation_mismatch();
+    test_atx_request_validation_rejects_oversized_payload();
     test_gateway_bridge_transports_binary_request_and_response();
     test_gateway_bridge_rejects_duplicate_start();
     test_atlanta_binary_frame_adapter_round_trip();

@@ -6,6 +6,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(xenon_core
     src/Atlanta/ATX/BinaryCodec.cpp
     src/Atlanta/ATX/BinaryFrameAdapter.cpp
+    src/Atlanta/ATX/BinaryFrameAdapter.cpp
     src/Atlanta/GatewayBridge.cpp
     src/Atlanta/ATX/Operation.cpp
     src/Atlanta/ATX/Response.cpp
