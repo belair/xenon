@@ -1,25 +1,13 @@
 #include "xenon/XSP/Hach/CommandProcessor.hpp"
-#include <algorithm>
-#include <cctype>
+#include "xenon/XSP/Hach/ArgumentParser.hpp"
+#include "xenon/XSP/Hach/CommandRegistry.hpp"
 #include <chrono>
 #include <sstream>
 #include <string>
-#include <string_view>
 #include <utility>
+
 namespace xenon::hach {
 namespace {
-std::string trim(std::string_view value) {
-    const auto first = value.find_first_not_of(" \t\r\n");
-    if (first == std::string_view::npos) return {};
-    const auto last = value.find_last_not_of(" \t\r\n");
-    return std::string{value.substr(first, last - first + 1)};
-}
-std::string lowercase(std::string value) {
-    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) {
-        return static_cast<char>(std::tolower(c));
-    });
-    return value;
-}
 std::string format_uptime(std::chrono::steady_clock::duration uptime) {
     using namespace std::chrono;
     auto seconds = duration_cast<std::chrono::seconds>(uptime).count();
@@ -37,42 +25,45 @@ std::string format_uptime(std::chrono::steady_clock::duration uptime) {
     return output.str();
 }
 ProcessorResult success(std::string value) { return {true, std::move(value), {}}; }
+const CommandRegistry& builtins() {
+    static const CommandRegistry registry = [] {
+        CommandRegistry commands;
+        (void)commands.add({"help", {"commands", "?"}, "show registered commands", "",
+            [&commands](const CommandContext&) { return success(commands.help()); }});
+        (void)commands.add({"ping", {"latency"}, "check whether Xenon responds", "",
+            [](const CommandContext&) { return success("Pong. Xenon is responding."); }});
+        (void)commands.add({"health", {"status"}, "inspect runtime health", "",
+            [](const CommandContext& context) {
+                return success(context.runtime_healthy
+                    ? "Xenon status: operational\nAtlanta: ready\nATX Service: ready\nXSP: ready\nHach: running"
+                    : "Xenon status: degraded\nHach is not running");
+            }});
+        (void)commands.add({"uptime", {}, "show Hach runtime uptime", "",
+            [](const CommandContext& context) {
+                return success("Hach uptime: " + format_uptime(context.uptime));
+            }});
+        (void)commands.add({"about", {}, "show Xenon system information", "",
+            [](const CommandContext&) {
+                return success("**Xenon**\nA C++20 Discord bot. Atlanta handles Discord communication, "
+                               "ATX routes binary requests, and XSP runs CP and Hach.");
+            }});
+        (void)commands.add({"echo", {}, "repeat the supplied text", "<text>",
+            [](const CommandContext& context) {
+                if (context.raw_arguments.empty()) return success("Usage: echo <text>");
+                return success(context.raw_arguments);
+            }});
+        return commands;
+    }();
+    return registry;
+}
 }
 ProcessorResult CommandProcessor::execute(std::string_view input,
     std::chrono::steady_clock::duration uptime, bool runtime_healthy) {
-    const std::string command_line = trim(input);
-    if (command_line.empty())
+    const auto parsed = ArgumentParser::parse(input);
+    if (!parsed.success)
+        return {false, {}, {"invalid_command_syntax", parsed.error}};
+    if (parsed.command.name.empty())
         return success("Send a command after mentioning Xenon. Use help to see commands.");
-    const auto separator = command_line.find_first_of(" \t\r\n");
-    const std::string command = lowercase(command_line.substr(0, separator));
-    const std::string arguments = separator == std::string::npos
-        ? std::string{} : trim(std::string_view{command_line}.substr(separator + 1));
-    if (command == "help" || command == "commands" || command == "?") {
-        return success(
-            "**Xenon commands**\n"
-            "help — show this command list\n"
-            "ping — check whether Xenon responds\n"
-            "health — inspect runtime health\n"
-            "uptime — show runtime uptime\n"
-            "about — information about Xenon\n"
-            "echo <text> — repeat text");
-    }
-    if (command == "ping" || command == "latency")
-        return success("Pong. Xenon is responding.");
-    if (command == "health" || command == "status") {
-        return success(runtime_healthy
-            ? "Xenon status: operational\nAtlanta: ready\nATX Service: ready\nXSP: ready\nHach: running"
-            : "Xenon status: degraded\nHach is not running");
-    }
-    if (command == "uptime") return success("Hach uptime: " + format_uptime(uptime));
-    if (command == "about") {
-        return success("**Xenon**\nA C++20 Discord bot. Atlanta handles Discord communication, "
-                       "ATX routes binary requests, and XSP runs CP and Hach.");
-    }
-    if (command == "echo") {
-        if (arguments.empty()) return success("Usage: echo <text>");
-        return success(arguments);
-    }
-    return success("Unknown command: " + command + ". Use help to see the available commands.");
+    return builtins().execute(parsed.command, uptime, runtime_healthy);
 }
 }
