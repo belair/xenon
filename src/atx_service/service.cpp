@@ -20,6 +20,22 @@ atx::Response Service::dispatch(const atx::Request& request) const {
             request, "invalid_operation", "ATX operation is not valid in a request");
     }
 
+    // Context is optional per request, but every supplied field must use a
+    // registered numeric ID and may appear only once.
+    for (std::size_t i = 0; i < request.context.size(); ++i) {
+        const auto field_id = request.context[i].field_id;
+        if (!atx::is_known_context_field(field_id)) {
+            return cp::SoftwareResponse::failure(
+                request, "unknown_context_field", "ATX context contains an unknown numeric field ID");
+        }
+        for (std::size_t j = 0; j < i; ++j) {
+            if (request.context[j].field_id == field_id) {
+                return cp::SoftwareResponse::failure(
+                    request, "duplicate_context_field", "ATX context field IDs must be unique per request");
+            }
+        }
+    }
+
     const auto result = processor_.execute(request);
     return cp::SoftwareResponse::from_result(request, result);
 }
