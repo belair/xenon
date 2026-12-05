@@ -4,18 +4,50 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace xenon::atx {
 
 inline constexpr std::uint16_t protocol_version = 1;
 
+// Operation IDs are permanent protocol allocations. Never renumber or reuse them.
+inline constexpr std::uint16_t ATX_OP_INITIALIZE = 1;
+inline constexpr std::uint16_t ATX_OP_PROCESS = 2;
+inline constexpr std::uint16_t ATX_OP_RESPONSE = 3;
+inline constexpr std::uint16_t ATX_OP_ERROR = 4;
+inline constexpr std::uint16_t ATX_OP_HEALTH_CHECK = 5;
+inline constexpr std::uint16_t ATX_OP_SHUTDOWN = 6;
+
 enum class Operation : std::uint16_t {
-    initialize = 1,
-    process = 2,
-    response = 3,
-    error = 4,
-    health_check = 5,
-    shutdown = 6,
+    initialize = ATX_OP_INITIALIZE,
+    process = ATX_OP_PROCESS,
+    response = ATX_OP_RESPONSE,
+    error = ATX_OP_ERROR,
+    health_check = ATX_OP_HEALTH_CHECK,
+    shutdown = ATX_OP_SHUTDOWN,
+};
+
+// Context IDs use a separate numeric range from operation IDs.
+inline constexpr std::uint16_t ATX_CTX_WHAT = 101;
+inline constexpr std::uint16_t ATX_CTX_WHO = 102;
+inline constexpr std::uint16_t ATX_CTX_WHEN = 103;
+inline constexpr std::uint16_t ATX_CTX_WHERE = 104;
+inline constexpr std::uint16_t ATX_CTX_HOW = 105;
+inline constexpr std::uint16_t ATX_CTX_WHY = 106;
+
+enum class ContextField : std::uint16_t {
+    what = ATX_CTX_WHAT,
+    who = ATX_CTX_WHO,
+    when = ATX_CTX_WHEN,
+    where = ATX_CTX_WHERE,
+    how = ATX_CTX_HOW,
+    why = ATX_CTX_WHY,
+};
+
+// The raw numeric ID is retained in the envelope so unknown IDs can be rejected.
+struct ContextValue {
+    std::uint16_t field_id{};
+    std::string value;
 };
 
 enum class Status {
@@ -33,6 +65,7 @@ struct Request {
     std::string request_id;
     Operation operation{Operation::process};
     std::string payload;
+    std::vector<ContextValue> context;
 };
 
 struct Response {
@@ -49,5 +82,11 @@ struct Response {
 [[nodiscard]] std::string_view operation_name(Operation operation) noexcept;
 [[nodiscard]] bool is_known_operation(std::uint16_t code) noexcept;
 [[nodiscard]] bool is_request_operation(Operation operation) noexcept;
+
+[[nodiscard]] std::uint16_t context_field_code(ContextField field) noexcept;
+[[nodiscard]] std::string_view context_field_name(ContextField field) noexcept;
+[[nodiscard]] bool is_known_context_field(std::uint16_t field_id) noexcept;
+[[nodiscard]] std::optional<std::string_view> context_value(
+    const Request& request, ContextField field) noexcept;
 
 } // namespace xenon::atx
