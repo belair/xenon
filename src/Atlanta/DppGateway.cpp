@@ -89,11 +89,22 @@ void DppGateway::on_message(const dpp::message_create_t& event) {
         return;
     }
 
+    std::string payload = event.msg.content;
+    const std::string mention = client_.me.get_mention();
+    const auto mention_position = payload.find(mention);
+    if (mention_position == std::string::npos) return;
+    payload.erase(mention_position, mention.size());
+    const auto first = payload.find_first_not_of(" \\t\\r\\n");
+    if (first == std::string::npos) return;
+    payload.erase(0, first);
+    const auto last = payload.find_last_not_of(" \\t\\r\\n");
+    payload.erase(last + 1);
+
     atx::Request request;
     request.request_id = std::to_string(event.msg.id);
     request.destination = atx::Destination::hach;
     request.operation = atx::Operation::process;
-    request.payload = event.msg.content;
+    request.payload = std::move(payload);
 
     auto frame = atx::BinaryCodec::encode(request);
     if (frame.empty()) return;
