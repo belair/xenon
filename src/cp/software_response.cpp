@@ -6,14 +6,14 @@ namespace xenon::cp {
 
 atx::Response SoftwareResponse::success(
     const atx::Request& request, std::string result) {
-    return {atx::protocol_version, request.request_id, request.operation,
-            atx::Status::success, std::move(result), std::nullopt};
+    return {atx::protocol_version, request.request_id, atx::Operation::response,
+            request.operation, atx::Status::success, std::move(result), std::nullopt};
 }
 
 atx::Response SoftwareResponse::failure(
     const atx::Request& request, std::string code, std::string message) {
-    return {atx::protocol_version, request.request_id, request.operation,
-            atx::Status::failure, {},
+    return {atx::protocol_version, request.request_id, atx::Operation::error,
+            request.operation, atx::Status::failure, {},
             atx::Error{std::move(code), std::move(message)}};
 }
 
