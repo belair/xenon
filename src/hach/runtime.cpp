@@ -18,6 +18,23 @@ atlanta::InterfaceResponse Runtime::process(
     return atlanta_.submit(request);
 }
 
+bool Runtime::health_check() {
+    const atx::Request request{
+        atx::protocol_version, "hach.health",
+        atx::Operation::health_check, {}
+    };
+    const auto response = atx_service_.dispatch(request);
+    return response.status == atx::Status::success && response.result == "ready";
+}
+
+bool Runtime::shutdown() {
+    const atx::Request request{
+        atx::protocol_version, "hach.shutdown",
+        atx::Operation::shutdown, {}
+    };
+    return atx_service_.dispatch(request).status == atx::Status::success;
+}
+
 bool Runtime::is_running() const noexcept {
     return processor_.is_running();
 }
