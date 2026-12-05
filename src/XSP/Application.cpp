@@ -24,7 +24,7 @@ atlanta::FrameResult Application::receive_frame(std::span<const std::uint8_t> fr
 }
 
 bool Application::start_transport(atlanta::Transport& transport) {
-    if (gateway_) return false;
+    if (!is_running() || gateway_) return false;
     auto gateway = std::make_unique<atlanta::GatewayBridge>(transport, frame_adapter_);
     if (!gateway->start()) return false;
     gateway_ = std::move(gateway);
