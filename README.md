@@ -30,21 +30,23 @@ ctest --test-dir build --output-on-failure
 
 The core has no third-party runtime dependencies.
 
-## Current scope
+## Core status
 
-Implemented:
-- Hach runtime composition
+The architecture foundation is implemented and its automated build/test workflow passes:
+- Hach runtime composition and lifecycle
 - Atlanta's platform-neutral interface boundary
 - ATX Service validation and dispatch
 - Numeric ATX operation registry
 - XSP initialization, processing, health check, and shutdown lifecycle
+- Serialized XSP lifecycle/operation execution
 - CP-owned ATX SR success and error responses
 - Core tests and continuous integration
 
-Not implemented yet:
+## Not implemented yet
+
 - Discord gateway/client integration
 - Slash, prefix, or message commands
 - Command registration or handlers
-- Product features built on top of commands
+- Feature modules built on top of commands
 
 The intended deployment target remains Android through Termux. Discord integration will be added after the core architecture is established and tested.
