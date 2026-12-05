@@ -153,6 +153,34 @@ void test_hach_command_engine() {
         "parser should preserve single-quoted arguments"
     );
 
+    const auto escaped_quote = xenon::hach::ArgumentParser::parse(
+        "echo \\"quoted\\""
+    );
+
+    require(
+        escaped_quote.success,
+        "parser should accept escaped quote characters"
+    );
+
+    require(
+        escaped_quote.command.arguments.at(0) == "\\"quoted\\"",
+        "parser should preserve escaped quote characters"
+    );
+
+    const auto escaped_backslash = xenon::hach::ArgumentParser::parse(
+        "echo path\\\\file"
+    );
+
+    require(
+        escaped_backslash.success,
+        "parser should accept escaped backslashes"
+    );
+
+    require(
+        escaped_backslash.command.arguments.at(0) == "path\\file",
+        "parser should preserve escaped backslashes"
+    );
+
     const auto escaped = xenon::hach::ArgumentParser::parse(
         "echo hello\\ world"
     );
@@ -231,6 +259,18 @@ void test_hach_command_engine() {
     require(
         custom.result == "custom[command-test]: registered",
         "runtime-registered commands should receive the ATX request identifier"
+    );
+
+    require(
+        xenon::hach::CommandProcessor::unregister_command("tc"),
+        "Hach should expose runtime command unregistration by alias"
+    );
+
+    const auto removed_custom = run_command(runtime, "test-custom unavailable");
+
+    require(
+        removed_custom.result.find("Unknown command") != std::string::npos,
+        "unregistered commands should no longer be executable"
     );
 
     xenon::hach::CommandRegistry registry;
