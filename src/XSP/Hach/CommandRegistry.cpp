@@ -36,9 +36,9 @@ bool has_visible_text(std::string_view value) {
     for (const unsigned char character : value) {
         if (
             character != ' '
-            && character != '\\t'
-            && character != '\\r'
-            && character != '\\n'
+            && character != '\t'
+            && character != '\r'
+            && character != '\n'
         ) {
             return true;
         }
@@ -48,8 +48,8 @@ bool has_visible_text(std::string_view value) {
 }
 
 bool is_single_line(std::string_view value) {
-    return value.find('\\n') == std::string_view::npos
-        && value.find('\\r') == std::string_view::npos;
+    return value.find('\n') == std::string_view::npos
+        && value.find('\r') == std::string_view::npos;
 }
 
 }
