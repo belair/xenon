@@ -62,12 +62,13 @@ bool CommandProcessor::register_command(CommandDefinition command) {
     return builtins().add(std::move(command));
 }
 ProcessorResult CommandProcessor::execute(std::string_view input,
-    std::chrono::steady_clock::duration uptime, bool runtime_healthy) {
+    std::chrono::steady_clock::duration uptime, bool runtime_healthy,
+    std::string_view request_id) {
     const auto parsed = ArgumentParser::parse(input);
     if (!parsed.success)
         return {false, {}, {"invalid_command_syntax", parsed.error}};
     if (parsed.command.name.empty())
         return success("Send a command after mentioning Xenon. Use help to see commands.");
-    return builtins().execute(parsed.command, uptime, runtime_healthy);
+    return builtins().execute(parsed.command, uptime, runtime_healthy, request_id);
 }
 }
