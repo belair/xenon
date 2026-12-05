@@ -76,7 +76,7 @@ void test_hach_command_engine() {
         }}), "registry should reject aliases already in use");
     const auto parsed = xenon::hach::ArgumentParser::parse("S \"registry works\"");
     const auto dispatched = registry.execute(parsed.command, {}, true);
-    require(dispatched.success && dispatched.result == "registry works",
+    require(dispatched.succeeded && dispatched.result == "registry works",
             "registry should dispatch aliases with parsed arguments");
     const auto listed = registry.help();
     require(listed.find("sample <value>") != std::string::npos,
@@ -89,6 +89,6 @@ void test_hach_command_engine() {
         throw std::runtime_error("expected test failure");
     }}), "registry should accept handler");
     const auto failure = failing.execute(xenon::hach::ArgumentParser::parse("fail").command, {}, true);
-    require(!failure.success && failure.error.code == "command_execution_failed",
+    require(!failure.succeeded && failure.error.code == "command_execution_failed",
             "registry should convert handler exceptions into processor errors");
 }
