@@ -32,6 +32,7 @@ if(BUILD_TESTING)
     add_executable(xenon_tests
         tests/test_main.cpp
         tests/atx/BinaryCodecTests.cpp
+        tests/xsp/ApplicationTests.cpp
         tests/atx/AddressTests.cpp
         tests/atx/ValidationTests.cpp
         tests/atx/RoutingTests.cpp
