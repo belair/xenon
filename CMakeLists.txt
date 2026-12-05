@@ -19,6 +19,7 @@ add_library(xenon_core
     src/XSP/CP/SoftwareResponse.cpp
     src/XSP/CP/Endpoint.cpp
     src/XSP/Hach/Processor.cpp
+    src/XSP/Hach/CommandProcessor.cpp
     src/XSP/Hach/SoftwareResponse.cpp
     src/XSP/Hach/Runtime.cpp
 )
@@ -61,6 +62,7 @@ if(BUILD_TESTING)
         tests/atx/SingleFlightTests.cpp
         tests/cp/EndpointTests.cpp
         tests/hach/ProcessorTests.cpp
+        tests/hach/CommandProcessorTests.cpp
     )
     target_link_libraries(xenon_tests PRIVATE xenon_core Threads::Threads)
     target_include_directories(xenon_tests PRIVATE tests)

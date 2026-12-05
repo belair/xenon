@@ -16,6 +16,7 @@ void test_atx_routes_to_selected_endpoint();
 void test_atx_allows_only_one_in_flight_request();
 void test_cp_processes_its_own_requests();
 void test_hach_lifecycle_and_software_response();
+void test_hach_command_engine();
 void test_hach_starts_cold_and_cannot_restart_after_shutdown();
 void test_application_lifecycle();
 int main() {
@@ -36,6 +37,7 @@ int main() {
     test_atx_allows_only_one_in_flight_request();
     test_cp_processes_its_own_requests();
     test_hach_lifecycle_and_software_response();
+    test_hach_command_engine();
     test_hach_starts_cold_and_cannot_restart_after_shutdown();
     test_application_lifecycle();
     std::cout << "All Xenon tests passed\n";
