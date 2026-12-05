@@ -1,5 +1,6 @@
 #include "xenon/XSP/Hach/CommandRegistry.hpp"
 #include <algorithm>
+#include <exception>
 #include <cctype>
 #include <sstream>
 #include <utility>
