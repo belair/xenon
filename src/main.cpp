@@ -53,7 +53,7 @@ bool load_dotenv(const std::string& path) {
             if (comment != std::string::npos) value = trim(value.substr(0, comment));
         }
 
-        // Existing process environment values take precedence over .env.
+        // An explicitly exported process variable takes precedence over .env.
         if (std::getenv(key.c_str()) != nullptr) continue;
 #ifdef _WIN32
         _putenv_s(key.c_str(), value.c_str());
@@ -83,9 +83,9 @@ int main() {
     if (!succeeded(application.initialize())) return 1;
 
 #ifdef XENON_HAS_DPP
-    const char* token = std::getenv("XENON_DISCORD_TOKEN");
+    const char* token = std::getenv("DISCORD_TOKEN");
     if (token == nullptr || *token == '\0') {
-        std::cerr << "XENON_DISCORD_TOKEN is missing. Add it to .env or the process environment.\n";
+        std::cerr << "DISCORD_TOKEN is missing. Add it to .env or the process environment.\n";
         static_cast<void>(application.shutdown());
         return 2;
     }
