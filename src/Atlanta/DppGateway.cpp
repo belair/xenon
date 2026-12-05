@@ -37,7 +37,7 @@ bool DppGateway::start(Receiver receiver) {
     try {
         gateway_thread_ = std::thread([this] {
             try {
-                client_.start(false);
+                client_.start(dpp::st_return);
             } catch (const std::exception& error) {
                 std::cerr << "Discord gateway stopped: " << error.what() << '\n';
                 running_.store(false);
@@ -55,23 +55,35 @@ bool DppGateway::send(const std::vector<std::uint8_t>& frame) {
     const auto decoded = atx::BinaryCodec::decode_response(frame);
     if (!decoded || !decoded.response) return false;
 
+    const auto& response = *decoded.response;
     dpp::snowflake channel{0};
-    std::string expected_id;
     {
         const std::lock_guard lock{mutex_};
+        if (pending_channel_ == 0 || response.request_id != pending_request_id_) {
+            return false;
+        }
         channel = pending_channel_;
-        expected_id = pending_request_id_;
         pending_channel_ = 0;
         pending_request_id_.clear();
     }
 
-    const auto& response = *decoded.response;
-    if (channel == 0 || response.request_id != expected_id ||
-        response.status != atx::Status::success || response.result.empty()) {
-        return false;
+    std::string content;
+    if (response.status == atx::Status::success) {
+        content = response.result;
+    } else if (response.error) {
+        content = "Xenon error [" + response.error->code + "]: " + response.error->message;
+    } else {
+        content = "Xenon could not process that request.";
     }
 
-    client_.message_create(dpp::message(channel, response.result));
+    if (content.empty()) content = "Xenon completed the request without a text response.";
+    constexpr std::size_t discord_message_limit = 2000;
+    if (content.size() > discord_message_limit) {
+        content.resize(discord_message_limit - 3);
+        content += "...";
+    }
+
+    client_.message_create(dpp::message(channel, content));
     return true;
 }
 
@@ -79,6 +91,11 @@ void DppGateway::stop() noexcept {
     if (!running_.exchange(false) && !gateway_thread_.joinable()) return;
     client_.shutdown();
     if (gateway_thread_.joinable()) gateway_thread_.join();
+    {
+        const std::lock_guard lock{mutex_};
+        pending_channel_ = 0;
+        pending_request_id_.clear();
+    }
     receiver_ = {};
 }
 
@@ -94,10 +111,10 @@ void DppGateway::on_message(const dpp::message_create_t& event) {
     const auto mention_position = payload.find(mention);
     if (mention_position == std::string::npos) return;
     payload.erase(mention_position, mention.size());
-    const auto first = payload.find_first_not_of(" \\t\\r\\n");
+    const auto first = payload.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return;
     payload.erase(0, first);
-    const auto last = payload.find_last_not_of(" \\t\\r\\n");
+    const auto last = payload.find_last_not_of(" \t\r\n");
     payload.erase(last + 1);
 
     atx::Request request;
