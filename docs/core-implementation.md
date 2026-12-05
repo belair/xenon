@@ -34,7 +34,7 @@ The Xenon core uses C++20 and CMake. It has no third-party runtime dependencies,
 - Atlanta is the seam where a future Discord gateway adapter will connect.
 - XSP currently implements a neutral process operation that returns its input payload. This is an architectural integration test, not a finished bot feature.
 - The ATX payload is currently a string and the protocol is represented as C++ types. A wire serialization format has not yet been selected.
-- The core lifecycle is synchronous and in-process. Concurrency and process isolation are future design decisions.
+- The core lifecycle is synchronous and in-process. XSP serializes lifecycle transitions and operation execution with an internal mutex, so shutdown cannot race past an operation's running-state check. Parallel request scheduling and process isolation remain future design decisions.
 
 ## Test coverage
 
