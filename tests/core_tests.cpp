@@ -10,7 +10,7 @@ namespace {
 
 void require(bool condition, const char* message) {
     if (!condition) {
-        std::cerr << "FAIL: " << message << '\n';
+        std::cerr << "FAIL: " << message << '\\n';
         std::exit(EXIT_FAILURE);
     }
 }
@@ -29,6 +29,7 @@ void test_operation_registry() {
 void test_hach_request_response_path() {
     xenon::hach::Runtime runtime;
     require(runtime.initialize(), "Hach initializes XSP through ATX Service and CP");
+    require(runtime.health_check(), "Hach health check reports ready");
     const auto response = runtime.process({"test-001", "hello Xenon"});
     require(response.succeeded, "Atlanta request succeeds");
     require(response.request_id == "test-001", "request ID is preserved");
@@ -43,6 +44,7 @@ void test_validation() {
     const auto version_response = service.dispatch(bad_version);
     require(version_response.error.has_value(), "unsupported version returns an error");
     require(version_response.error->code == "unsupported_version", "version error is typed");
+    require(version_response.operation == xenon::atx::Operation::error, "failure uses ATX error token");
 
     const xenon::atx::Request missing_id{xenon::atx::protocol_version, "", xenon::atx::Operation::process, {}};
     const auto id_response = service.dispatch(missing_id);
@@ -75,6 +77,13 @@ void test_processor_lifecycle() {
     require(!after_shutdown.succeeded, "processor rejects work after shutdown");
 }
 
+void test_hach_shutdown() {
+    xenon::hach::Runtime runtime;
+    require(runtime.initialize(), "runtime initializes before shutdown test");
+    require(runtime.shutdown(), "Hach requests orderly shutdown through ATX Service");
+    require(!runtime.is_running(), "Hach reports stopped after shutdown");
+}
+
 } // namespace
 
 int main() {
@@ -82,5 +91,6 @@ int main() {
     test_hach_request_response_path();
     test_validation();
     test_processor_lifecycle();
-    std::cout << "All Xenon core tests passed\n";
+    test_hach_shutdown();
+    std::cout << "All Xenon core tests passed\\n";
 }
