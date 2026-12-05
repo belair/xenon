@@ -11,6 +11,7 @@
 namespace xenon::hach {
 struct CommandContext {
     std::string command;
+    std::string request_id;
     std::string raw_arguments;
     std::vector<std::string> arguments;
     std::chrono::steady_clock::duration uptime{};
@@ -27,7 +28,8 @@ class CommandRegistry final {
 public:
     [[nodiscard]] bool add(CommandDefinition command);
     [[nodiscard]] ProcessorResult execute(const ParsedCommand& command,
-        std::chrono::steady_clock::duration uptime, bool runtime_healthy) const;
+        std::chrono::steady_clock::duration uptime, bool runtime_healthy,
+        std::string_view request_id = {}) const;
     [[nodiscard]] std::string help() const;
 private:
     [[nodiscard]] static std::string normalize(std::string_view value);
