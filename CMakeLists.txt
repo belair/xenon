@@ -6,6 +6,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(xenon_core
     src/Atlanta/ATX/BinaryCodec.cpp
     src/Atlanta/ATX/BinaryFrameAdapter.cpp
+    src/Atlanta/GatewayBridge.cpp
     src/Atlanta/ATX/Operation.cpp
     src/Atlanta/ATX/Response.cpp
     src/Atlanta/ATX/RequestValidator.cpp
@@ -34,6 +35,7 @@ if(BUILD_TESTING)
         tests/test_main.cpp
         tests/atx/BinaryCodecTests.cpp
         tests/atx/BinaryFrameAdapterTests.cpp
+        tests/atx/GatewayBridgeTests.cpp
         tests/xsp/ApplicationTests.cpp
         tests/atx/AddressTests.cpp
         tests/atx/ValidationTests.cpp

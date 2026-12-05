@@ -1,5 +1,7 @@
 #include <iostream>
 void test_binary_codec_round_trip();
+void test_gateway_bridge_transports_binary_request_and_response();
+void test_gateway_bridge_rejects_duplicate_start();
 void test_atlanta_binary_frame_adapter_round_trip();
 void test_atlanta_binary_frame_adapter_rejects_invalid_frame();
 void test_binary_codec_rejects_invalid_destination();
@@ -14,6 +16,8 @@ void test_hach_lifecycle_and_software_response();
 void test_application_lifecycle();
 int main() {
     test_binary_codec_round_trip();
+    test_gateway_bridge_transports_binary_request_and_response();
+    test_gateway_bridge_rejects_duplicate_start();
     test_atlanta_binary_frame_adapter_round_trip();
     test_atlanta_binary_frame_adapter_rejects_invalid_frame();
     test_binary_codec_rejects_invalid_destination();

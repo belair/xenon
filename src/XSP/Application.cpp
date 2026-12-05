@@ -23,7 +23,22 @@ atlanta::FrameResult Application::receive_frame(std::span<const std::uint8_t> fr
     return frame_adapter_.receive(frame);
 }
 
+bool Application::start_transport(atlanta::Transport& transport) {
+    if (gateway_) return false;
+    auto gateway = std::make_unique<atlanta::GatewayBridge>(transport, frame_adapter_);
+    if (!gateway->start()) return false;
+    gateway_ = std::move(gateway);
+    return true;
+}
+
+void Application::stop_transport() noexcept {
+    if (!gateway_) return;
+    gateway_->stop();
+    gateway_.reset();
+}
+
 atx::Response Application::shutdown() {
+    stop_transport();
     atx::Request request;
     request.request_id = "xenon-shutdown";
     request.destination = atx::Destination::hach;
