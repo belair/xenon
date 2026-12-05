@@ -1,0 +1,71 @@
+#include "xenon/atx/protocol.hpp"
+#include "xenon/atx_service/service.hpp"
+#include "xenon/hach/runtime.hpp"
+#include "xenon/xsp/processor.hpp"
+
+#include <cstdlib>
+#include <iostream>
+#include <string>
+
+namespace {
+
+void require(bool condition, const char* message) {
+    if (!condition) {
+        std::cerr << "FAIL: " << message << '\n';
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+void test_operation_registry() {
+    using xenon::atx::Operation;
+    require(xenon::atx::operation_code(Operation::initialize) == 1, "initialize token is 1");
+    require(xenon::atx::operation_code(Operation::process) == 2, "process token is 2");
+    require(xenon::atx::operation_code(Operation::response) == 3, "response token is 3");
+    require(xenon::atx::operation_code(Operation::error) == 4, "error token is 4");
+    require(xenon::atx::operation_code(Operation::health_check) == 5, "health token is 5");
+    require(xenon::atx::operation_code(Operation::shutdown) == 6, "shutdown token is 6");
+    require(!xenon::atx::is_known_operation(99), "unknown token is rejected");
+}
+
+void test_hach_request_response_path() {
+    xenon::hach::Runtime runtime;
+    require(runtime.initialize(), "Hach initializes XSP through ATX Service and CP");
+    const auto response = runtime.process({"test-001", "hello Xenon"});
+    require(response.succeeded, "Atlanta request succeeds");
+    require(response.request_id == "test-001", "request ID is preserved");
+    require(response.content == "hello Xenon", "payload returns through ATX SR");
+}
+
+void test_validation() {
+    xenon::xsp::Processor processor;
+    xenon::atx_service::Service service(processor);
+
+    const xenon::atx::Request bad_version{99, "version-test", xenon::atx::Operation::process, {}};
+    const auto version_response = service.dispatch(bad_version);
+    require(version_response.error.has_value(), "unsupported version returns an error");
+    require(version_response.error->code == "unsupported_version", "version error is typed");
+
+    const xenon::atx::Request missing_id{xenon::atx::protocol_version, "", xenon::atx::Operation::process, {}};
+    const auto id_response = service.dispatch(missing_id);
+    require(id_response.error.has_value(), "missing request ID returns an error");
+
+    const xenon::atx::Request response_as_request{xenon::atx::protocol_version, "direction-test", xenon::atx::Operation::response, {}};
+    const auto direction_response = service.dispatch(response_as_request);
+    require(direction_response.error.has_value(), "response token cannot be dispatched as a request");
+    require(direction_response.error->code == "invalid_operation", "direction error is typed");
+}
+
+void test_processor_lifecycle() {
+    xenon::xsp::Processor processor;
+    const xenon::atx::Request health{xenon::atx::protocol_version, "health", xenon::atx::Operation::health_check, {}};
+    require(service_placeholder, "placeholder");
+}
+
+} // namespace
+
+int main() {
+    test_operation_registry();
+    test_hach_request_response_path();
+    test_validation();
+    std::cout << "All Xenon core tests passed\n";
+}
