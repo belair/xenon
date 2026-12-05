@@ -5,6 +5,7 @@
 
 #include <chrono>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -53,7 +54,13 @@ CommandRegistry& builtins() {
     static CommandRegistry registry;
 
     static const bool initialized = [] {
-        (void)registry.add({
+        const auto add = [](CommandDefinition command) {
+            if (!registry.add(std::move(command))) {
+                throw std::logic_error("Failed to register a built-in Hach command");
+            }
+        };
+
+        add({
             "help",
             {"commands", "?"},
             "show registered commands",
