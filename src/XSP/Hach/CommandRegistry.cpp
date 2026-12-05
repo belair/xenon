@@ -6,6 +6,19 @@
 #include <utility>
 
 namespace xenon::hach {
+namespace {
+bool valid_key(std::string_view value, bool allow_question) {
+    if (value.empty()) return false;
+    if (allow_question && value == "?") return true;
+    for (const unsigned char character : value) {
+        const bool alpha_numeric = (character >= 'a' && character <= 'z') ||
+            (character >= '0' && character <= '9');
+        if (!alpha_numeric && character != '-' && character != '_') return false;
+    }
+    return true;
+}
+}
+
 std::string CommandRegistry::normalize(std::string_view value) {
     std::string result{value};
     for (char& character : result)
@@ -14,10 +27,10 @@ std::string CommandRegistry::normalize(std::string_view value) {
 }
 bool CommandRegistry::add(CommandDefinition command) {
     command.name = normalize(command.name);
-    if (command.name.empty() || !command.handler || command.description.empty()) return false;
+    if (!valid_key(command.name, false) || !command.handler || command.description.empty()) return false;
     for (auto& alias : command.aliases) {
         alias = normalize(alias);
-        if (alias.empty() || alias == command.name) return false;
+        if (!valid_key(alias, true) || alias == command.name) return false;
     }
     std::sort(command.aliases.begin(), command.aliases.end());
     if (std::adjacent_find(command.aliases.begin(), command.aliases.end()) != command.aliases.end())
@@ -33,6 +46,17 @@ bool CommandRegistry::add(CommandDefinition command) {
     if (conflicts(command.name)) return false;
     for (const auto& alias : command.aliases) if (conflicts(alias)) return false;
     commands_.push_back(std::move(command));
+    return true;
+}
+bool CommandRegistry::remove(std::string_view name_or_alias) {
+    const auto key = normalize(name_or_alias);
+    const std::lock_guard lock{mutex_};
+    const auto found = std::find_if(commands_.begin(), commands_.end(), [&key](const auto& command) {
+        return command.name == key ||
+            std::find(command.aliases.begin(), command.aliases.end(), key) != command.aliases.end();
+    });
+    if (found == commands_.end()) return false;
+    commands_.erase(found);
     return true;
 }
 ProcessorResult CommandRegistry::execute(const ParsedCommand& parsed,
