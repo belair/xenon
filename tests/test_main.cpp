@@ -1,0 +1,12 @@
+#include <iostream>
+void test_atx_addresses_and_operation_tokens();
+void test_atx_request_validation();
+void test_atx_routes_to_selected_endpoint();
+void test_atx_allows_only_one_in_flight_request();
+void test_cp_processes_its_own_requests();
+void test_hach_lifecycle_and_software_response();
+int main(){
+test_atx_addresses_and_operation_tokens();test_atx_request_validation();test_atx_routes_to_selected_endpoint();
+test_atx_allows_only_one_in_flight_request();test_cp_processes_its_own_requests();test_hach_lifecycle_and_software_response();
+std::cout<<"All Xenon tests passed\n";
+}

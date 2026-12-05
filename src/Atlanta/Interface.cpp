@@ -1,11 +1,5 @@
 #include "xenon/Atlanta/Interface.hpp"
-
 namespace xenon::atlanta {
-
-Interface::Interface(atx_service::Service& service) noexcept : service_(service) {}
-
-atx::Response Interface::submit(const atx::Request& request) {
-    return service_.dispatch(request);
+Interface::Interface(atx_service::Service& s) noexcept:service_(s){}
+atx::Response Interface::submit(const atx::Request& r){return service_.dispatch(r);}
 }
-
-} // namespace xenon::atlanta

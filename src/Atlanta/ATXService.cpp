@@ -1,46 +1,15 @@
 #include "xenon/Atlanta/ATXService.hpp"
-
-#include "xenon/XSP/CP/SoftwareResponse.hpp"
-
+#include "xenon/Atlanta/ATX/RequestValidator.hpp"
+#include "xenon/Atlanta/ATX/Response.hpp"
 namespace xenon::atx_service {
-
-Service::Service(atx::Endpoint& cp, atx::Endpoint& hach)
-    : cp_(cp), hach_(hach) {}
-
-atx::Response Service::dispatch(const atx::Request& request) {
-    const std::lock_guard lock{dispatch_mutex_};
-
-    if (request.version != atx::PROTOCOL_VERSION) {
-        return cp::SoftwareResponse::failure(
-            request, atx::destination_address(request.destination),
-            "unsupported_version", "ATX protocol version is not supported");
-    }
-    if (request.request_id.empty()) {
-        return cp::SoftwareResponse::failure(
-            request, atx::destination_address(request.destination),
-            "missing_request_id", "ATX request ID must not be empty");
-    }
-    if (!atx::is_request_operation(request.operation)) {
-        return cp::SoftwareResponse::failure(
-            request, atx::destination_address(request.destination),
-            "invalid_operation", "ATX response operations cannot be sent as requests");
-    }
-
-    const auto target = atx::destination_address(request.destination);
-    if (!atx::is_known_destination(target)) {
-        return cp::SoftwareResponse::failure(
-            request, target, "unknown_destination", "ATX destination address is not registered");
-    }
-
-    // Exactly one endpoint is selected for this request. No broadcast or fan-out.
-    auto& endpoint = target == atx::CP_ADDRESS ? cp_ : hach_;
-    if (endpoint.address() != target) {
-        return cp::SoftwareResponse::failure(
-            request, target, "endpoint_address_mismatch",
-            "The selected ATX endpoint does not own the requested address");
-    }
-
-    return endpoint.handle(request);
+Service::Service(atx::Endpoint& cp,atx::Endpoint& hach):cp_(cp),hach_(hach){}
+atx::Response Service::dispatch(const atx::Request& r){
+const std::lock_guard lock{dispatch_mutex_};
+if(const auto error=atx::RequestValidator::validate(r))
+return atx::make_error_response(r.request_id,r.operation,atx::destination_address(r.destination),error->code,error->message);
+const auto target=atx::destination_address(r.destination);
+atx::Endpoint& endpoint=target==atx::CP_ADDRESS?cp_:hach_;
+if(endpoint.address()!=target)return atx::make_error_response(r.request_id,r.operation,target,"endpoint_address_mismatch","Selected endpoint does not own the requested address");
+return endpoint.handle(r);
 }
-
-} // namespace xenon::atx_service
+}
