@@ -27,7 +27,7 @@ std::string format_uptime(std::chrono::steady_clock::duration uptime) {
 ProcessorResult success(std::string value) { return {true, std::move(value), {}}; }
 const CommandRegistry& builtins() {
     static CommandRegistry registry;
-    static const bool initialized = [&registry] {
+    static const bool initialized = [] {
         (void)registry.add({"help", {"commands", "?"}, "show registered commands", "",
             [](const CommandContext&) { return success(registry.help()); }});
         (void)registry.add({"ping", {"latency"}, "check whether Xenon responds", "",
