@@ -419,6 +419,41 @@ void test_hach_command_engine() {
         "registry should reject commands without handlers"
     );
 
+    xenon::hach::CommandRegistry self_removing;
+
+    require(
+        self_removing.add({
+            "self-remove",
+            {},
+            "remove itself while executing",
+            "",
+            [&self_removing](const xenon::hach::CommandContext&) {
+                const bool removed = self_removing.remove("self-remove");
+
+                return successful_result(
+                    removed ? "removed" : "not removed"
+                );
+            }
+        }),
+        "registry should accept a self-removing command"
+    );
+
+    const auto self_removed = self_removing.execute(
+        xenon::hach::ArgumentParser::parse("self-remove").command,
+        {},
+        true
+    );
+
+    require(
+        self_removed.succeeded && self_removed.value == "removed",
+        "handlers should execute without holding the registry lock"
+    );
+
+    require(
+        self_removing.help().find("self-remove") == std::string::npos,
+        "a command should be removable from inside its own handler"
+    );
+
     xenon::hach::CommandRegistry failing;
 
     require(
