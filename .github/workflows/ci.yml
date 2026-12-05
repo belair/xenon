@@ -1,4 +1,4 @@
-name: C++20 Core CI
+name: C++20 CI
 
 on:
   push:
@@ -7,14 +7,38 @@ on:
     branches: [main]
 
 jobs:
-  build-and-test:
+  core:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DXENON_WITH_DPP=OFF
       - name: Build
         run: cmake --build build --parallel 2
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+  discord-gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install D++ dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ libssl-dev zlib1g-dev libsodium-dev
+      - name: Build and install D++
+        run: |
+          git clone --depth 1 https://github.com/brainboxdotcc/DPP.git /tmp/DPP
+          cmake -S /tmp/DPP -B /tmp/DPP/build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/tmp/dpp-install \
+            -DBUILD_VOICE_SUPPORT=OFF \
+            -DDPP_BUILD_TEST=OFF \
+            -DDPP_NO_VCPKG=ON \
+            -DDPP_NO_CONAN=ON
+          cmake --build /tmp/DPP/build --parallel 2
+          cmake --install /tmp/DPP/build
+      - name: Configure Xenon with Discord
+        run: cmake -S . -B build-discord -DCMAKE_BUILD_TYPE=Release -DXENON_WITH_DPP=ON -DCMAKE_PREFIX_PATH=/tmp/dpp-install
+      - name: Build Xenon Discord gateway
+        run: cmake --build build-discord --parallel 2

@@ -2,8 +2,13 @@
 
 #include <chrono>
 #include <csignal>
+#include <cstdlib>
 #include <iostream>
 #include <thread>
+
+#ifdef XENON_HAS_DPP
+#include "xenon/Atlanta/DppGateway.hpp"
+#endif
 
 namespace {
 volatile std::sig_atomic_t shutdown_requested = 0;
@@ -28,8 +33,27 @@ int main() {
     xenon::xsp::Application application;
     if (!succeeded(application.initialize())) return 1;
 
-    std::cout << "Xenon foundation ready\n";
-    std::cout << "Runtime active. Send SIGINT or SIGTERM to stop.\n";
+#ifdef XENON_HAS_DPP
+    const char* token = std::getenv("XENON_DISCORD_TOKEN");
+    if (token == nullptr || *token == '\0') {
+        std::cerr << "XENON_DISCORD_TOKEN is required.\n";
+        static_cast<void>(application.shutdown());
+        return 2;
+    }
+
+    xenon::atlanta::DppGateway gateway{token};
+    if (!application.start_transport(gateway)) {
+        std::cerr << "Unable to start the Discord Gateway.\n";
+        static_cast<void>(application.shutdown());
+        return 3;
+    }
+
+    std::cout << "Xenon is ready. Discord Gateway is starting.\n";
+#else
+    std::cerr << "Xenon was built without D++ support. Install D++ and rebuild to enable Discord.\n";
+    static_cast<void>(application.shutdown());
+    return 4;
+#endif
 
     while (shutdown_requested == 0 && application.is_running()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
