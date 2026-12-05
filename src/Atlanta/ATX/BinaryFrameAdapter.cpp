@@ -1,6 +1,8 @@
 #include "xenon/Atlanta/ATX/BinaryFrameAdapter.hpp"
 #include "xenon/Atlanta/ATX/BinaryCodec.hpp"
 
+#include <utility>
+
 namespace xenon::atlanta {
 BinaryFrameAdapter::BinaryFrameAdapter(Interface& interface) noexcept
     : interface_(interface) {}
