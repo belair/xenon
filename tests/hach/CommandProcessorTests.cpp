@@ -229,6 +229,25 @@ void test_hach_command_engine() {
         "parser should reject an unfinished escape"
     );
 
+    const auto whitespace_only = xenon::hach::ArgumentParser::parse(
+        " \\t\\r\\n"
+    );
+
+    require(
+        whitespace_only.success && whitespace_only.command.name.empty(),
+        "parser should treat whitespace-only input as an empty command"
+    );
+
+    require(
+        !xenon::hach::ArgumentParser::parse("echo\\"invalid").success,
+        "parser should reject quotes inside command names"
+    );
+
+    require(
+        !xenon::hach::ArgumentParser::parse("echo\\\\invalid").success,
+        "parser should reject escape characters inside command names"
+    );
+
     require(
         !xenon::hach::ArgumentParser::parse("   \"").success,
         "parser should reject an unmatched quote after leading whitespace"
