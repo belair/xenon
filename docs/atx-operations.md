@@ -32,12 +32,12 @@ These numbers are the first protocol allocation. Future operations must be added
 
 ## 3. ATX SR — Software Response
 
-ATX SR is the standard response object owned by CP.
+ATX SR is the standard response object owned by CP. A successful ATX SR uses operation token **3 (Response)**; a failed ATX SR uses operation token **4 (Error)**. The original request operation is retained separately in `request_operation`.
 
 | Field | Meaning |
 |---|---|
 | `request_id` | Matches the originating ATX request |
-| `operation` | Numeric operation that produced this response |
+| `operation` | Numeric response token: 3 for success, 4 for failure |\n| `request_operation` | Original request operation being answered |
 | `status` | `success` or `failure` |
 | `result` | Optional operation result |
 | `error` | Optional structured error |
