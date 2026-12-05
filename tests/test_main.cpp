@@ -1,5 +1,7 @@
 #include <iostream>
-void test_atx_addresses_and_operation_tokens();
+void test_binary_codec_round_trip();
+void test_binary_codec_rejects_invalid_destination();
+void test_binary_codec_round_trip();test_binary_codec_rejects_invalid_destination();test_atx_addresses_and_operation_tokens();
 void test_atx_request_validation();
 void test_atx_routes_to_selected_endpoint();
 void test_atx_allows_only_one_in_flight_request();
